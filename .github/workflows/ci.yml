@@ -33,3 +33,6 @@ jobs:
       - name: compile go examples
         run: |
           make build
+      - name: test go examples
+        run: |
+          make test

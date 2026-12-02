@@ -1,9 +1,9 @@
 package commands
 
 import (
+	"context"
 	"fmt"
 	stdlog "log"
-	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/josegonzalez/cli-skeleton/command"
@@ -35,10 +35,12 @@ func (c *ServerCommand) Help() string {
 	return command.CommandHelp(c)
 }
 
-func (c *ServerCommand) Examples() map[string]string {
-	appName := os.Getenv("CLI_APP_NAME")
-	return map[string]string{
-		"Starts a server": fmt.Sprintf("%s %s", appName, c.Name()),
+func (c *ServerCommand) Examples() []command.Example {
+	return []command.Example{
+		{
+			Description: "Starts a server",
+			Command:     fmt.Sprintf("%s %s", c.AppName(), c.Name()),
+		},
 	}
 }
 
@@ -49,10 +51,6 @@ func (c *ServerCommand) Arguments() []command.Argument {
 
 func (c *ServerCommand) AutocompleteArgs() complete.Predictor {
 	return complete.PredictNothing
-}
-
-func (c *ServerCommand) ParsedArguments(args []string) (map[string]command.Argument, error) {
-	return command.ParseArguments(args, c.Arguments())
 }
 
 func (c *ServerCommand) FlagSet() *flag.FlagSet {
@@ -68,30 +66,12 @@ func (c *ServerCommand) AutocompleteFlags() complete.Flags {
 }
 
 func (c *ServerCommand) Run(args []string) int {
-	flags := c.FlagSet()
-	flags.Usage = func() { c.Ui.Output(c.Help()) }
-	if err := flags.Parse(args); err != nil {
-		c.Ui.Error(err.Error())
-		c.Ui.Error(command.CommandErrorText(c))
-		return 1
-	}
-
-	_, err := c.ParsedArguments(flags.Args())
-	if err != nil {
-		c.Ui.Error(err.Error())
-		c.Ui.Error(command.CommandErrorText(c))
-		return 1
-	}
-
-	if err := runServer(); err != nil {
-		c.Ui.Error(err.Error())
-		return 1
-	}
-
-	return 0
+	return command.Execute(c, args, func(arguments map[string]command.Argument) error {
+		return runServer(c.Context)
+	})
 }
 
-func runServer() error {
+func runServer(ctx context.Context) error {
 	server.InitializeLogging()
 	r := server.GetServer()
 	// add your custom logic here
@@ -101,5 +81,5 @@ func runServer() error {
 		})
 	})
 
-	return server.StartServer(r)
+	return server.StartServerWithContext(ctx, r)
 }
