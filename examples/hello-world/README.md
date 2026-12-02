@@ -12,9 +12,18 @@ go build -ldflags "-X main.Version=0.1.0
 ## Usage
 
 ```
-Usage: hello-world [--version] [--help] <command> [<args>]
+USAGE
+  hello-world <command> [flags]
 
-Available commands are:
-    server     Server command
-    version    Return the version of the binary
+COMMANDS
+  completion   Print or install the shell completion script
+  examples     Show examples for every command
+  server       Server command
+  version      Return the version of the binary
+
+OPTIONS
+  -h, --help      show help for the app or a command
+  -v, --version   show the version
+
+Run 'hello-world help <command>' or 'hello-world <command> --help' for more information on a command.
 ```

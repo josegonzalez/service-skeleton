@@ -1,8 +1,12 @@
 package server
 
 import (
+	"context"
+	"errors"
+	"net/http"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/gin-contrib/location"
 	"github.com/gin-contrib/logger"
@@ -47,7 +51,20 @@ func GetServer() *gin.Engine {
 	return r
 }
 
+// ShutdownTimeout is how long in-flight requests have to finish once the
+// server context is cancelled
+const ShutdownTimeout = 5 * time.Second
+
+// StartServer runs the server on the port from the PORT env var until it fails
 func StartServer(r *gin.Engine) error {
+	return StartServerWithContext(context.Background(), r)
+}
+
+// StartServerWithContext runs the server on the port from the PORT env var
+// until it fails or ctx is cancelled. On cancellation it stops accepting new
+// connections, waits up to ShutdownTimeout for in-flight requests and returns
+// ctx.Err()
+func StartServerWithContext(ctx context.Context, r *gin.Engine) error {
 	port, err := strconv.Atoi(getenv("PORT", "5000"))
 	if err != nil {
 		return err
@@ -57,5 +74,30 @@ func StartServer(r *gin.Engine) error {
 		Int("port", port).
 		Msg("listening")
 
-	return r.Run(":" + strconv.Itoa(port))
+	srv := &http.Server{
+		Addr:    ":" + strconv.Itoa(port),
+		Handler: r,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- srv.ListenAndServe()
+	}()
+
+	select {
+	case err := <-errCh:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), ShutdownTimeout)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return err
+	}
+
+	return ctx.Err()
 }
