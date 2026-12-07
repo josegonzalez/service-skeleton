@@ -4,7 +4,7 @@ go 1.26.10
 
 require (
 	github.com/gin-gonic/gin v1.12.0
-	github.com/josegonzalez/cli-skeleton v0.27.0
+	github.com/josegonzalez/cli-skeleton v0.27.1
 	github.com/josegonzalez/service-skeleton v0.7.0
 	github.com/mitchellh/cli v1.1.5
 	github.com/posener/complete v1.2.3
@@ -26,7 +26,7 @@ require (
 	github.com/fatih/color v1.18.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.13 // indirect
 	github.com/gin-contrib/location v1.0.3 // indirect
-	github.com/gin-contrib/logger v1.2.11 // indirect
+	github.com/gin-contrib/logger v1.2.12 // indirect
 	github.com/gin-contrib/requestid v1.0.10 // indirect
 	github.com/gin-contrib/sse v1.1.1 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
