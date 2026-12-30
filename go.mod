@@ -4,9 +4,9 @@ go 1.26.10
 
 require (
 	github.com/gin-contrib/location v1.0.3
-	github.com/gin-contrib/logger v1.2.13
-	github.com/gin-contrib/requestid v1.0.11
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-contrib/logger v1.2.14
+	github.com/gin-contrib/requestid v1.0.12
+	github.com/gin-gonic/gin v1.13.0
 	github.com/rs/zerolog v1.35.1
 	golang.org/x/term v0.49.0
 )
