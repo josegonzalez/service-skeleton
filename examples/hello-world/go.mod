@@ -3,7 +3,7 @@ module hello-world
 go 1.26.10
 
 require (
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/josegonzalez/cli-skeleton v0.27.2
 	github.com/josegonzalez/service-skeleton v0.7.0
 	github.com/mitchellh/cli v1.1.5
